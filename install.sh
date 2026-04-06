@@ -8,32 +8,24 @@ APPLET_IID="OAFIID:MATE_RealPowerApplet"
 DISPLAY_NAME="RealPower"
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
-MODE="system"
 PREFIX=""
 DESTDIR="${DESTDIR:-}"
 
 usage() {
     cat <<'EOF'
-Usage: install.sh [--mode system|user] [--prefix PATH]
+Usage: install.sh [--prefix PATH]
 
 Options:
-  --mode system   Install into system MATE locations (default)
-  --mode user     Install into ~/.local locations
   --prefix PATH   Install under a custom prefix
 
 Notes:
-  - system mode is the most reliable option for MATE panel discovery
-  - user mode depends on how MATE is configured on the target machine
+  - the default install uses system MATE locations
   - DESTDIR is supported for packaging/staging installs
 EOF
 }
 
 while [ "$#" -gt 0 ]; do
     case "$1" in
-        --mode)
-            MODE="${2:-}"
-            shift 2
-            ;;
         --prefix)
             PREFIX="${2:-}"
             shift 2
@@ -50,33 +42,15 @@ while [ "$#" -gt 0 ]; do
     esac
 done
 
-if [ -n "$PREFIX" ] && [ "$MODE" = "user" ]; then
-    printf 'Do not combine --prefix with --mode user\n' >&2
-    exit 1
+if [ -n "$PREFIX" ]; then
+    APPLET_EXEC_DIR="${PREFIX}/libexec/mate-panel"
+    APPLET_DIR="${PREFIX}/share/mate-panel/applets"
+    SERVICE_DIR="${PREFIX}/share/dbus-1/services"
+else
+    APPLET_EXEC_DIR="/usr/local/libexec/mate-panel"
+    APPLET_DIR="/usr/share/mate-panel/applets"
+    SERVICE_DIR="/usr/share/dbus-1/services"
 fi
-
-case "$MODE" in
-    system)
-        if [ -n "$PREFIX" ]; then
-            APPLET_EXEC_DIR="${PREFIX}/libexec/mate-panel"
-            APPLET_DIR="${PREFIX}/share/mate-panel/applets"
-            SERVICE_DIR="${PREFIX}/share/dbus-1/services"
-        else
-            APPLET_EXEC_DIR="/usr/local/libexec/mate-panel"
-            APPLET_DIR="/usr/share/mate-panel/applets"
-            SERVICE_DIR="/usr/share/dbus-1/services"
-        fi
-        ;;
-    user)
-        APPLET_EXEC_DIR="${HOME}/.local/libexec/mate-panel"
-        APPLET_DIR="${HOME}/.local/share/mate-panel/applets"
-        SERVICE_DIR="${HOME}/.local/share/dbus-1/services"
-        ;;
-    *)
-        printf 'Invalid mode: %s\n' "$MODE" >&2
-        exit 1
-        ;;
-esac
 
 APPLET_EXEC="${APPLET_EXEC_DIR}/realpower.py"
 APPLET_FILE="${APPLET_DIR}/org.mate.applets.${APPLET_NAME}.mate-panel-applet"
@@ -89,24 +63,9 @@ TARGET_APPLET_DIR="$(dirname "${TARGET_APPLET_FILE}")"
 TARGET_SERVICE_DIR="$(dirname "${TARGET_SERVICE_FILE}")"
 
 CONFLICT_FILES=(
-    "/usr/local/libexec/mate-panel/battery-practice-applet.py"
-    "/usr/share/dbus-1/services/org.mate.panel.applet.BatteryPracticeAppletFactory.service"
-    "/usr/share/mate-panel/applets/org.mate.applets.BatteryPracticeApplet.mate-panel-applet"
-    "${HOME}/.local/libexec/mate-panel/battery-practice-applet.py"
-    "${HOME}/.local/share/dbus-1/services/org.mate.panel.applet.BatteryPracticeAppletFactory.service"
-    "${HOME}/.local/share/mate-panel/applets/org.mate.applets.BatteryPracticeApplet.mate-panel-applet"
-    "${HOME}/.local/share/mate-panel/applets/org.mate.panel.BatteryPracticeApplet.mate-panel-applet"
     "/usr/local/libexec/mate-panel/battery-applet.py"
     "/usr/share/dbus-1/services/org.mate.panel.applet.BatteryAppletFactory.service"
     "/usr/share/mate-panel/applets/org.mate.applets.BatteryApplet.mate-panel-applet"
-    "${HOME}/.local/libexec/mate-panel/battery-applet.py"
-    "${HOME}/.local/share/dbus-1/services/org.mate.panel.applet.BatteryAppletFactory.service"
-    "${HOME}/.local/share/mate-panel/applets/org.mate.applets.BatteryApplet.mate-panel-applet"
-    "${HOME}/.local/share/mate-panel/applets/org.mate.panel.BatteryApplet.mate-panel-applet"
-    "${HOME}/.local/libexec/mate-panel/realpower.py"
-    "${HOME}/.local/share/dbus-1/services/org.mate.panel.applet.${APPLET_FACTORY_ID}.service"
-    "${HOME}/.local/share/mate-panel/applets/org.mate.applets.${APPLET_NAME}.mate-panel-applet"
-    "${HOME}/.local/share/mate-panel/applets/org.mate.panel.${APPLET_NAME}.mate-panel-applet"
 )
 
 install -d "${DESTDIR}${APPLET_EXEC_DIR}" "${DESTDIR}${APPLET_DIR}" "${DESTDIR}${SERVICE_DIR}"
@@ -157,7 +116,3 @@ printf 'Installed to:\n- %s\n- %s\n- %s\n' \
     "${TARGET_APPLET_EXEC}" \
     "${TARGET_APPLET_FILE}" \
     "${TARGET_SERVICE_FILE}"
-
-if [ "$MODE" = "user" ]; then
-    printf '\nNote: user installs depend on MATE discovering ~/.local applet entries on this machine.\n'
-fi

@@ -23,9 +23,7 @@ The applet uses `sysfs` on purpose because it keeps the code simple and easy to 
 
 - `realpower.py`: main applet code
 - `install.sh`: main installer for system-wide MATE installs
-- `install-local.sh`: wrapper for user-local installs
 - `uninstall.sh`: removes an installed copy
-- `uninstall-local.sh`: removes a user-local install
 - `LICENSE`: MIT license for sharing the project
 - `README.md`: quick usage notes for the project
 
@@ -46,6 +44,11 @@ Recommended for MATE:
 ```bash
 cd /path/to/realpower
 sudo ./install.sh
+```
+
+If the applet does not appear immediately, reload the panel:
+
+```bash
 mate-panel --replace &
 ```
 
@@ -55,13 +58,9 @@ Then add it from the panel:
 - choose `Add to Panel...`
 - search for `RealPower`
 
-Other install options:
+Optional custom-prefix install:
 
 ```bash
-# user install
-./install-local.sh
-
-# custom prefix install
 sudo ./install.sh --prefix /usr/local
 ```
 
@@ -74,6 +73,11 @@ When you edit `realpower.py`, reinstall it and reload the panel:
 ```bash
 cd /path/to/realpower
 sudo ./install.sh
+```
+
+If MATE keeps showing the previous version, reload the panel:
+
+```bash
 mate-panel --replace &
 ```
 
@@ -83,19 +87,16 @@ If the panel still shows an old version, remove the applet and add it again.
 
 ```bash
 cd /path/to/realpower
-sudo ./uninstall.sh --mode system
-mate-panel --replace &
+sudo ./uninstall.sh
 ```
 
-For a local uninstall:
+If the panel does not update immediately, reload it:
 
 ```bash
-cd /path/to/realpower
-./uninstall-local.sh
 mate-panel --replace &
 ```
 
-You can also use `--mode user` or `--prefix /some/path` with `uninstall.sh`.
+You can also use `--prefix /some/path` with `uninstall.sh`.
 
 ## Current Behavior
 
