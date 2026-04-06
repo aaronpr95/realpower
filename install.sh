@@ -2,9 +2,9 @@
 
 set -euo pipefail
 
-APPLET_NAME="BatteryApplet"
-APPLET_FACTORY_ID="BatteryAppletFactory"
-APPLET_IID="OAFIID:MATE_BatteryApplet"
+APPLET_NAME="RealPowerApplet"
+APPLET_FACTORY_ID="RealPowerAppletFactory"
+APPLET_IID="OAFIID:MATE_RealPowerApplet"
 DISPLAY_NAME="RealPower"
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
@@ -78,7 +78,7 @@ case "$MODE" in
         ;;
 esac
 
-APPLET_EXEC="${APPLET_EXEC_DIR}/battery-applet.py"
+APPLET_EXEC="${APPLET_EXEC_DIR}/realpower.py"
 APPLET_FILE="${APPLET_DIR}/org.mate.applets.${APPLET_NAME}.mate-panel-applet"
 SERVICE_FILE="${SERVICE_DIR}/org.mate.panel.applet.${APPLET_FACTORY_ID}.service"
 
@@ -88,7 +88,7 @@ TARGET_SERVICE_FILE="${DESTDIR}${SERVICE_FILE}"
 TARGET_APPLET_DIR="$(dirname "${TARGET_APPLET_FILE}")"
 TARGET_SERVICE_DIR="$(dirname "${TARGET_SERVICE_FILE}")"
 
-OLD_FILES=(
+CONFLICT_FILES=(
     "/usr/local/libexec/mate-panel/battery-practice-applet.py"
     "/usr/share/dbus-1/services/org.mate.panel.applet.BatteryPracticeAppletFactory.service"
     "/usr/share/mate-panel/applets/org.mate.applets.BatteryPracticeApplet.mate-panel-applet"
@@ -96,14 +96,21 @@ OLD_FILES=(
     "${HOME}/.local/share/dbus-1/services/org.mate.panel.applet.BatteryPracticeAppletFactory.service"
     "${HOME}/.local/share/mate-panel/applets/org.mate.applets.BatteryPracticeApplet.mate-panel-applet"
     "${HOME}/.local/share/mate-panel/applets/org.mate.panel.BatteryPracticeApplet.mate-panel-applet"
+    "/usr/local/libexec/mate-panel/battery-applet.py"
+    "/usr/share/dbus-1/services/org.mate.panel.applet.BatteryAppletFactory.service"
+    "/usr/share/mate-panel/applets/org.mate.applets.BatteryApplet.mate-panel-applet"
     "${HOME}/.local/libexec/mate-panel/battery-applet.py"
+    "${HOME}/.local/share/dbus-1/services/org.mate.panel.applet.BatteryAppletFactory.service"
+    "${HOME}/.local/share/mate-panel/applets/org.mate.applets.BatteryApplet.mate-panel-applet"
+    "${HOME}/.local/share/mate-panel/applets/org.mate.panel.BatteryApplet.mate-panel-applet"
+    "${HOME}/.local/libexec/mate-panel/realpower.py"
     "${HOME}/.local/share/dbus-1/services/org.mate.panel.applet.${APPLET_FACTORY_ID}.service"
     "${HOME}/.local/share/mate-panel/applets/org.mate.applets.${APPLET_NAME}.mate-panel-applet"
     "${HOME}/.local/share/mate-panel/applets/org.mate.panel.${APPLET_NAME}.mate-panel-applet"
 )
 
 install -d "${DESTDIR}${APPLET_EXEC_DIR}" "${DESTDIR}${APPLET_DIR}" "${DESTDIR}${SERVICE_DIR}"
-install -m 755 "${SCRIPT_DIR}/battery-applet.py" "${TARGET_APPLET_EXEC}"
+install -m 755 "${SCRIPT_DIR}/realpower.py" "${TARGET_APPLET_EXEC}"
 
 if [ -f "${TARGET_APPLET_FILE}" ]; then
     chmod 644 "${TARGET_APPLET_FILE}"
@@ -113,7 +120,7 @@ if [ -f "${TARGET_SERVICE_FILE}" ]; then
     chmod 644 "${TARGET_SERVICE_FILE}"
 fi
 
-for file in "${OLD_FILES[@]}"; do
+for file in "${CONFLICT_FILES[@]}"; do
     rm -f "${DESTDIR}${file}"
 done
 

@@ -2,8 +2,8 @@
 
 set -euo pipefail
 
-APPLET_NAME="BatteryApplet"
-APPLET_FACTORY_ID="BatteryAppletFactory"
+APPLET_NAME="RealPowerApplet"
+APPLET_FACTORY_ID="RealPowerAppletFactory"
 DISPLAY_NAME="RealPower"
 MODE="system"
 PREFIX=""
@@ -74,12 +74,19 @@ case "$MODE" in
         ;;
 esac
 
-APPLET_EXEC="${APPLET_EXEC_DIR}/battery-applet.py"
+APPLET_EXEC="${APPLET_EXEC_DIR}/realpower.py"
 APPLET_FILE="${APPLET_DIR}/org.mate.applets.${APPLET_NAME}.mate-panel-applet"
 SERVICE_FILE="${SERVICE_DIR}/org.mate.panel.applet.${APPLET_FACTORY_ID}.service"
 
 CONFLICT_FILES=(
+    "/usr/local/libexec/mate-panel/battery-applet.py"
+    "/usr/share/dbus-1/services/org.mate.panel.applet.BatteryAppletFactory.service"
+    "/usr/share/mate-panel/applets/org.mate.applets.BatteryApplet.mate-panel-applet"
     "${HOME}/.local/libexec/mate-panel/battery-applet.py"
+    "${HOME}/.local/share/dbus-1/services/org.mate.panel.applet.BatteryAppletFactory.service"
+    "${HOME}/.local/share/mate-panel/applets/org.mate.applets.BatteryApplet.mate-panel-applet"
+    "${HOME}/.local/share/mate-panel/applets/org.mate.panel.BatteryApplet.mate-panel-applet"
+    "${HOME}/.local/libexec/mate-panel/realpower.py"
     "${HOME}/.local/share/dbus-1/services/org.mate.panel.applet.${APPLET_FACTORY_ID}.service"
     "${HOME}/.local/share/mate-panel/applets/org.mate.applets.${APPLET_NAME}.mate-panel-applet"
     "${HOME}/.local/share/mate-panel/applets/org.mate.panel.${APPLET_NAME}.mate-panel-applet"

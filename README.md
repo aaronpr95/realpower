@@ -21,7 +21,7 @@ The applet uses `sysfs` on purpose because it keeps the code simple and easy to 
 
 ## Project Files
 
-- `battery-applet.py`: main applet code
+- `realpower.py`: main applet code
 - `install.sh`: main installer for system-wide MATE installs
 - `install-local.sh`: wrapper for user-local installs
 - `uninstall.sh`: removes an installed copy
@@ -69,7 +69,7 @@ sudo ./install.sh --prefix /usr/local
 
 ## Update After Changes
 
-When you edit `battery-applet.py`, reinstall it and reload the panel:
+When you edit `realpower.py`, reinstall it and reload the panel:
 
 ```bash
 cd /path/to/realpower
@@ -123,12 +123,12 @@ By contrast, the desktop battery indicator usually gets its information from `UP
 ## Troubleshooting
 
 - `RealPower` does not appear in `Add to Panel...`
-  - reinstall with `sudo ./install.sh --mode system`
+  - reinstall with `sudo ./install.sh`
   - reload the panel with `mate-panel --replace &`
   - if needed, log out and log back in
 
 - The panel shows an old version
-  - reinstall with `sudo ./install.sh --mode system`
+  - reinstall with `sudo ./install.sh`
   - remove the applet from the panel and add it again
 
 - The applet shows `N/A`

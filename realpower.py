@@ -10,7 +10,7 @@ gi.require_version("MatePanelApplet", "4.0")
 from gi.repository import GLib, Gtk, MatePanelApplet
 
 
-APPLET_FACTORY_ID = "BatteryAppletFactory"
+APPLET_FACTORY_ID = "RealPowerAppletFactory"
 UPDATE_INTERVAL_SECONDS = 10
 
 STATUS_LABELS = {
@@ -38,7 +38,7 @@ BATTERY_TEXT_ICONS = [
 ]
 
 
-class BatteryApplet:
+class RealPowerApplet:
     def __init__(self, applet, iid):
         self.applet = applet
         self.iid = iid
@@ -147,7 +147,7 @@ class BatteryApplet:
 
 
 def applet_factory(applet, iid, data):
-    BatteryApplet(applet, iid)
+    RealPowerApplet(applet, iid)
     applet.show()
     return True
 
